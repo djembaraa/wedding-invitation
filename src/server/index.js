@@ -1,10 +1,6 @@
 /**
  * Sakeenah API Server
  * Hono-based REST API for wedding invitations
- *
- * Features:
- * - Invitation: Fetch invitation data with agenda and bank accounts
- * - Wishes: Guest wishes/RSVP management
  */
 
 import { Hono } from "hono";
@@ -18,22 +14,27 @@ import { wishesRoutes } from "./features/wishes/index.js";
 import { uidParamSchema } from "./schemas.js";
 import { getDbClient } from "./lib/db-client.js";
 
-// Create main app and API sub-app
+// Create main app
 const app = new Hono();
-const api = new Hono();
 
 // ============ Middleware ============
 
 app.use("*", logger());
+
 app.use(
   "*",
   cors({
-    origin: ["*"],
-    allowMethods: ["GET", "POST", "PUT", "DELETE"],
+    origin: "*",
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+    exposeHeaders: ["Content-Length"],
+    maxAge: 600,
+    credentials: true,
   }),
 );
 
-// ============ Mount Feature Routes ============
+// ============ API Sub-App ============
+const api = new Hono();
 
 // Invitation routes: /api/invitation/:uid
 api.route("/invitation", invitationRoutes);
@@ -41,12 +42,13 @@ api.route("/invitation", invitationRoutes);
 // Wishes routes: /api/:uid/wishes/*
 api.route("/:uid/wishes", wishesRoutes);
 
-// Stats route (related to wishes but at /:uid level)
+// Stats route
 api.get("/:uid/stats", zValidator("param", uidParamSchema), async (c) => {
   const { uid } = c.req.valid("param");
 
   try {
     const pool = await getDbClient(c);
+    // Gunakan parameterized query $1 untuk keamanan
     const result = await pool.query(
       `SELECT
           COUNT(*) FILTER (WHERE attendance = 'ATTENDING') as attending,
@@ -61,14 +63,17 @@ api.get("/:uid/stats", zValidator("param", uidParamSchema), async (c) => {
     return c.json({ success: true, data: result.rows[0] });
   } catch (error) {
     console.error("Error fetching stats:", error);
+    // Return JSON error standar biar frontend ga bingung
     return c.json({ success: false, error: "Internal server error" }, 500);
   }
 });
 
 // ============ Mount API Routes ============
-
+// Pasang sub-app 'api' ke path '/api' di app utama
 app.route("/api", api);
 
-// ============ Export ============
+// Root path check (Optional: buat ngecek server nyala doang)
+app.get("/", (c) => c.json({ message: "Sakeenah API is running! 🚀" }));
 
+// ============ Export ============
 export default app;

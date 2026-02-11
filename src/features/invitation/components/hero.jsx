@@ -6,11 +6,10 @@ import { formatEventDate } from "@/lib/format-event-date";
 import { getGuestName } from "@/lib/invitation-storage";
 
 export default function Hero() {
-  const config = useConfig(); // Use hook to get config from API or fallback to static
+  const config = useConfig();
   const [guestName, setGuestName] = useState("");
 
   useEffect(() => {
-    // Get guest name from localStorage
     const storedGuestName = getGuestName();
     if (storedGuestName) {
       setGuestName(storedGuestName);
@@ -140,24 +139,39 @@ export default function Hero() {
             </span>
           </motion.div>
 
-          <div className="space-y-4">
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="text-gray-500 font-light italic text-base sm:text-lg"
-            >
-              InsyaAllah Kami Akan Menikah
-            </motion.p>
-            <motion.h2
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="text-3xl sm:text-5xl font-serif bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600"
-            >
-              {config.groomName} & {config.brideName}
-            </motion.h2>
-          </div>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="text-gray-500 font-light italic text-base sm:text-lg"
+          >
+            InsyaAllah Kami Akan Menikah
+          </motion.p>
+
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="relative mx-auto w-48 h-64 sm:w-60 sm:h-80 rounded-t-full rounded-b-3xl overflow-hidden border-4 border-white shadow-2xl ring-1 ring-rose-100"
+          >
+            <img
+              src={
+                config.cover_image ||
+                "https://gddttcdehefckfyguhka.supabase.co/storage/v1/object/public/wedding-upload/Gemini_Generated_Image_fpgz05fpgz05fpgz.png"
+              }
+              alt="Djembar & Hayyun"
+              className="w-full h-full object-cover"
+            />
+          </motion.div>
+
+          <motion.h2
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.6 }}
+            className="text-3xl sm:text-5xl font-serif bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600"
+          >
+            {config.groomName} & {config.brideName}
+          </motion.h2>
 
           <motion.div
             initial={{ y: 20, opacity: 0 }}
